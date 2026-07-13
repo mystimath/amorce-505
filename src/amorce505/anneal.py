@@ -11,12 +11,12 @@ from dataclasses import dataclass
 from math import exp
 import random
 from time import perf_counter
-from typing import Callable
+from typing import Callable, Mapping
 
 from .core import MAGIC_CONSTANT, ORDER, PI_PAIRS
 
 CELL_COUNT = ORDER * ORDER
-MOVABLE_START = ORDER
+SEED_FIXED_CELLS = {position: value for position, value in enumerate(PI_PAIRS)}
 
 
 def _line_positions() -> tuple[tuple[int, ...], ...]:
@@ -36,20 +36,52 @@ POSITION_LINES = tuple(
 POSITION_LINE_SETS = tuple(frozenset(lines) for lines in POSITION_LINES)
 
 
-def _energy(line_sums: list[int]) -> int:
-    return sum((line_sum - MAGIC_CONSTANT) ** 2 for line_sum in line_sums)
+def _energy(line_sums: list[int], line_weights: tuple[int, ...] | None = None) -> int:
+    weights = line_weights or (1,) * len(LINES)
+    return sum(
+        weight * (line_sum - MAGIC_CONSTANT) ** 2
+        for weight, line_sum in zip(weights, line_sums)
+    )
 
 
-def _initial_state(rng: random.Random) -> tuple[list[int], list[int], int]:
-    remaining = [value for value in range(1, CELL_COUNT + 1) if value not in PI_PAIRS]
+def _normalise_fixed_cells(fixed_cells: Mapping[int, int] | None) -> dict[int, int]:
+    """Fusionne des contraintes supplémentaires avec l'amorce obligatoire."""
+    fixed = dict(SEED_FIXED_CELLS)
+    for position, value in (fixed_cells or {}).items():
+        if not 0 <= position < CELL_COUNT:
+            raise ValueError(f"Position fixe hors grille : {position}.")
+        if not 1 <= value <= CELL_COUNT:
+            raise ValueError(f"Valeur fixe hors de l'intervalle 1..100 : {value}.")
+        if position in fixed and fixed[position] != value:
+            raise ValueError(f"La contrainte en position {position} contredit l'amorce de pi.")
+        fixed[position] = value
+    if len(set(fixed.values())) != len(fixed):
+        raise ValueError("Une même valeur ne peut pas être fixée dans plusieurs cases.")
+    return fixed
+
+
+def _initial_state(
+    rng: random.Random,
+    fixed_cells: Mapping[int, int] | None = None,
+    line_weights: tuple[int, ...] | None = None,
+) -> tuple[list[int], list[int], int]:
+    fixed = _normalise_fixed_cells(fixed_cells)
+    remaining = [value for value in range(1, CELL_COUNT + 1) if value not in fixed.values()]
     rng.shuffle(remaining)
-    cells = list(PI_PAIRS) + remaining
+    remaining_values = iter(remaining)
+    cells = [0] * CELL_COUNT
+    for position in range(CELL_COUNT):
+        cells[position] = fixed[position] if position in fixed else next(remaining_values)
     line_sums = [sum(cells[position] for position in positions) for positions in LINES]
-    return cells, line_sums, _energy(line_sums)
+    return cells, line_sums, _energy(line_sums, line_weights)
 
 
 def _swap_delta(
-    cells: list[int], line_sums: list[int], first: int, second: int
+    cells: list[int],
+    line_sums: list[int],
+    first: int,
+    second: int,
+    line_weights: tuple[int, ...] | None = None,
 ) -> tuple[int, tuple[tuple[int, int], ...]]:
     """Calcule exactement l'effet d'un échange sur les seules sommes touchées."""
     first_value, second_value = cells[first], cells[second]
@@ -62,7 +94,10 @@ def _swap_delta(
         change = second_value - first_value if line_id in first_lines else first_value - second_value
         old_sum = line_sums[line_id]
         new_sum = old_sum + change
-        delta += (new_sum - MAGIC_CONSTANT) ** 2 - (old_sum - MAGIC_CONSTANT) ** 2
+        weight = line_weights[line_id] if line_weights else 1
+        delta += weight * (
+            (new_sum - MAGIC_CONSTANT) ** 2 - (old_sum - MAGIC_CONSTANT) ** 2
+        )
         changes.append((line_id, change))
 
     return delta, tuple(changes)
@@ -90,6 +125,8 @@ def solve(
     start_temperature: float = 20_000.0,
     end_temperature: float = 0.05,
     candidates: int = 4,
+    fixed_cells: Mapping[int, int] | None = None,
+    line_weights: tuple[int, ...] | None = None,
     progress: Callable[[int, int, int], None] | None = None,
 ) -> AnnealingResult:
     """Cherche un carré magique sans consulter la solution de référence.
@@ -102,8 +139,16 @@ def solve(
         raise ValueError("max_steps, restarts et candidates doivent être positifs.")
     if not (start_temperature > end_temperature > 0):
         raise ValueError("Les températures doivent vérifier début > fin > 0.")
+    if line_weights is not None and (
+        len(line_weights) != len(LINES) or any(weight < 1 for weight in line_weights)
+    ):
+        raise ValueError("Il faut fournir un poids entier positif pour chaque contrainte.")
 
     started = perf_counter()
+    fixed = _normalise_fixed_cells(fixed_cells)
+    movable_positions = tuple(position for position in range(CELL_COUNT) if position not in fixed)
+    if len(movable_positions) < 2:
+        raise ValueError("Le recuit nécessite au moins deux cases non fixées.")
     master_rng = random.Random(seed)
     best_cells: list[int] | None = None
     best_energy = 10**30
@@ -113,17 +158,21 @@ def solve(
 
     for restart in range(1, restarts + 1):
         rng = random.Random(master_rng.getrandbits(64))
-        cells, line_sums, energy = _initial_state(rng)
+        cells, line_sums, energy = _initial_state(rng, fixed, line_weights)
         temperature = start_temperature
 
         for step in range(1, max_steps + 1):
             proposal = None
             for _ in range(candidates):
-                first = rng.randrange(MOVABLE_START, CELL_COUNT)
-                second = rng.randrange(MOVABLE_START, CELL_COUNT - 1)
-                if second >= first:
-                    second += 1
-                delta, changes = _swap_delta(cells, line_sums, first, second)
+                first_index = rng.randrange(len(movable_positions))
+                second_index = rng.randrange(len(movable_positions) - 1)
+                if second_index >= first_index:
+                    second_index += 1
+                first = movable_positions[first_index]
+                second = movable_positions[second_index]
+                delta, changes = _swap_delta(
+                    cells, line_sums, first, second, line_weights
+                )
                 if proposal is None or delta < proposal[0]:
                     proposal = (delta, first, second, changes)
 

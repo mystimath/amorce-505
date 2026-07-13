@@ -58,6 +58,28 @@ Avec Python 3.11, la graine 505 et ces paramètres, une solution indépendante
 a été atteinte au premier essai à l'étape 85 892. Le fichier produit est
 conservé dans `results/solution_seed_505.json`.
 
+## Variante avec bloc central contraint
+
+Un second solveur conserve également quatre valeurs à des positions imposées :
+
+```text
+ligne 5, colonne 5 = 12    ligne 5, colonne 6 = 6
+ligne 6, colonne 5 = 19    ligne 6, colonne 6 = 69
+```
+
+Il se lance indépendamment du solveur initial :
+
+```bash
+python scripts/solve_constrained.py --seed 505 --steps 500000 --restarts 8 \
+  --candidates 4 --output results/solution_central_block_seed_505.json
+```
+
+La solution archivée a été atteinte au troisième redémarrage, à l'étape
+411 170. Les diagonales ont un poids de 4 dans l'énergie afin qu'elles ne
+restent pas les dernières contraintes imparfaites. Ce poids guide uniquement
+la recherche : une solution n'est acceptée que lorsque toutes les lignes,
+colonnes et diagonales somment exactement à 505.
+
 ## Citation et archivage
 
 Une version figée du dépôt pourra être déposée sur Zenodo. Le DOI attribué à la
