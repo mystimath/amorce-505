@@ -100,5 +100,5 @@ colonnes et diagonales somment exactement à 505.
 
 ## Citation et archivage
 
-Une version figée du dépôt pourra être déposée sur Zenodo. Le DOI attribué à la
-première release stable sera ensuite ajouté ici et dans `CITATION.cff`.
+DOI réservé pour l'archive Zenodo de la version stable 1.0.0 :
+[10.5281/zenodo.21344638](https://doi.org/10.5281/zenodo.21344638).

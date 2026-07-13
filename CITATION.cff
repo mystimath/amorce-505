@@ -9,8 +9,12 @@ authors:
     email: contact@mystimath.org
     orcid: "https://orcid.org/0009-0003-5681-6412"
 repository-code: "https://github.com/mystimath/amorce-505"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.21344638"
+    description: "DOI réservé pour l'archive Zenodo de la version stable"
 license: MIT
-version: 0.1.0
+version: 1.0.0
 date-released: 2026-07-13
 keywords:
   - magic square

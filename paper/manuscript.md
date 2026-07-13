@@ -19,7 +19,8 @@ keywords:
 **Mustapha Rherrad**<br>
 Chercheur indépendant, MystiMath<br>
 Contact : <contact@mystimath.org><br>
-ORCID : <https://orcid.org/0009-0003-5681-6412>
+ORCID : <https://orcid.org/0009-0003-5681-6412><br>
+DOI : <https://doi.org/10.5281/zenodo.21344638>
 
 # Résumé
 
@@ -301,8 +302,8 @@ l'adresse suivante :
 
 <https://github.com/mystimath/amorce-505>
 
-Une version figée sera archivée sur Zenodo. Le DOI de cette version sera ajouté
-au manuscrit lors de la préparation de la release 1.0.0.
+DOI réservé pour l'archive Zenodo de la version stable 1.0.0 :
+<https://doi.org/10.5281/zenodo.21344638>.
 
 # 8. Portée et limites
 
