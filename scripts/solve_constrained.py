@@ -1,4 +1,4 @@
-"""Recherche l'Amorce 505 avec le bloc central 12, 6 / 19, 69 fixé."""
+"""Recherche une Amorce 505 personnalisée par une date placée au centre."""
 
 import argparse
 import json
@@ -10,8 +10,9 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from amorce505.anneal import solve  # noqa: E402
 from amorce505.constraints import (  # noqa: E402
-    CENTRAL_BLOCK_FIXED_CELLS,
     CENTRAL_BLOCK_LINE_WEIGHTS,
+    birth_date_fixed_cells,
+    parse_birth_date,
 )
 from amorce505.validate import validation_errors  # noqa: E402
 
@@ -19,6 +20,11 @@ from amorce505.validate import validation_errors  # noqa: E402
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=505)
+    parser.add_argument(
+        "--date",
+        default="12/06/1969",
+        help="date centrale au format JJ/MM/AAAA (défaut : 12/06/1969)",
+    )
     parser.add_argument("--steps", type=int, default=500_000)
     parser.add_argument("--restarts", type=int, default=8)
     parser.add_argument("--candidates", type=int, default=4)
@@ -27,6 +33,12 @@ def main() -> int:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args()
+
+    try:
+        fixed_cells = birth_date_fixed_cells(args.date)
+        parsed_date = parse_birth_date(args.date)
+    except ValueError as error:
+        parser.error(str(error))
 
     last_reported = None
 
@@ -44,7 +56,7 @@ def main() -> int:
         candidates=args.candidates,
         start_temperature=args.start_temperature,
         end_temperature=args.end_temperature,
-        fixed_cells=CENTRAL_BLOCK_FIXED_CELLS,
+        fixed_cells=fixed_cells,
         line_weights=CENTRAL_BLOCK_LINE_WEIGHTS,
         progress=report,
     )
@@ -60,15 +72,16 @@ def main() -> int:
     errors = validation_errors(result.grid)
     if errors:
         raise RuntimeError("Énergie nulle mais validation en échec: " + "; ".join(errors))
-    for position, expected in CENTRAL_BLOCK_FIXED_CELLS.items():
+    for position, expected in fixed_cells.items():
         actual = result.grid[position // 10][position % 10]
         if actual != expected:
             raise RuntimeError(f"Contrainte perdue en position {position}: {actual} != {expected}")
 
     if args.output:
         document = {
-            "id": f"amorce-505-central-block-seed-{args.seed}",
+            "id": f"amorce-505-date-{parsed_date.isoformat()}-seed-{args.seed}",
             "method": "simulated_annealing",
+            "encoded_date": parsed_date.isoformat(),
             "seed": args.seed,
             "steps": result.steps,
             "restart": result.restart,
@@ -77,7 +90,7 @@ def main() -> int:
             "end_temperature": args.end_temperature,
             "fixed_cells_one_based": [
                 {"row": position // 10 + 1, "column": position % 10 + 1, "value": value}
-                for position, value in CENTRAL_BLOCK_FIXED_CELLS.items()
+                for position, value in fixed_cells.items()
             ],
             "grid": result.grid,
         }

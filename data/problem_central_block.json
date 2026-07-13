@@ -1,6 +1,11 @@
 {
   "id": "amorce-505-central-block",
   "name": "Amorce 505 avec bloc central contraint",
+  "personalization": {
+    "kind": "birth_date",
+    "date_iso": "1969-06-12",
+    "encoding": "day, month, century, year-within-century"
+  },
   "order": 10,
   "magic_constant": 505,
   "fixed_cells_one_based": [

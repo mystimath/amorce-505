@@ -58,9 +58,10 @@ Avec Python 3.11, la graine 505 et ces paramètres, une solution indépendante
 a été atteinte au premier essai à l'étape 85 892. Le fichier produit est
 conservé dans `results/solution_seed_505.json`.
 
-## Variante avec bloc central contraint
+## Personnaliser le carré avec une date
 
-Un second solveur conserve également quatre valeurs à des positions imposées :
+Un second solveur place une date au centre du carré. La date de Mustapha
+Rherrad, le 12 juin 1969, est encodée ainsi :
 
 ```text
 ligne 5, colonne 5 = 12    ligne 5, colonne 6 = 6
@@ -71,10 +72,23 @@ Il se lance indépendamment du solveur initial :
 
 ```bash
 python scripts/solve_constrained.py --seed 505 --steps 500000 --restarts 8 \
-  --candidates 4 --output results/solution_central_block_seed_505.json
+  --candidates 4 --date 12/06/1969 \
+  --output results/solution_central_block_seed_505.json
 ```
 
-La solution archivée a été atteinte au troisième redémarrage, à l'étape
+Une autre personne peut remplacer la date :
+
+```bash
+python scripts/solve_constrained.py --date JJ/MM/AAAA
+```
+
+L'encodage direct n'est pas possible pour toutes les dates. Les quatre
+composantes `jour, mois, siècle, année` doivent être non nulles, distinctes et
+absentes de la première ligne imposée. Le programme contrôle également que la
+date existe réellement et explique toute incompatibilité avant de lancer le
+calcul.
+
+La solution personnelle archivée a été atteinte au troisième redémarrage, à l'étape
 411 170. Les diagonales ont un poids de 4 dans l'énergie afin qu'elles ne
 restent pas les dernières contraintes imparfaites. Ce poids guide uniquement
 la recherche : une solution n'est acceptée que lorsque toutes les lignes,
