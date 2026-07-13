@@ -9,7 +9,7 @@ description = "Carré magique normal 10x10 amorcé par les vingt premières déc
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
-authors = [{ name = "Mustapha Rherrad" }]
+authors = [{ name = "Mustapha Rherrad", email = "contact@mystimath.org" }]
 license = { text = "MIT" }
 
 [project.urls]

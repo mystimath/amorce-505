@@ -5,6 +5,9 @@ type: software
 authors:
   - family-names: Rherrad
     given-names: Mustapha
+    affiliation: "Chercheur indépendant, MystiMath"
+    email: contact@mystimath.org
+    orcid: "https://orcid.org/0009-0003-5681-6412"
 repository-code: "https://github.com/mystimath/amorce-505"
 license: MIT
 version: 0.1.0

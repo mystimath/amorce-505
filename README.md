@@ -1,5 +1,9 @@
 # Amorce 505
 
+**Auteur :** Mustapha Rherrad — Chercheur indépendant, MystiMath<br>
+**Contact :** <contact@mystimath.org><br>
+**ORCID :** <https://orcid.org/0009-0003-5681-6412>
+
 **Amorce 505** est un projet de mathématiques récréatives consacré à la
 construction d'un carré magique normal d'ordre 10 dont la première ligne est
 imposée par les vingt premières décimales de π, regroupées deux par deux :
