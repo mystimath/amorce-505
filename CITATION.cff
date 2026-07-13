@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Si vous utilisez l'Amorce 505, merci de citer ce dépôt."
+title: "Amorce 505"
+type: software
+authors:
+  - family-names: Rherrad
+    given-names: Mustapha
+repository-code: "https://github.com/mystimath/amorce-505"
+license: MIT
+version: 0.1.0
+date-released: 2026-07-13
+keywords:
+  - magic square
+  - pi
+  - simulated annealing
+  - recreational mathematics

@@ -1,0 +1,16 @@
+{
+  "id": "amorce-505",
+  "name": "Amorce 505",
+  "order": 10,
+  "kind": "normal_magic_square_with_fixed_first_row",
+  "number_set": {
+    "minimum": 1,
+    "maximum": 100,
+    "all_values_unique": true
+  },
+  "magic_constant": 505,
+  "pi_decimal_prefix": "14159265358979323846",
+  "pairing": "consecutive_non_overlapping_pairs",
+  "fixed_first_row": [14, 15, 92, 65, 35, 89, 79, 32, 38, 46]
+}
+

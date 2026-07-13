@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "amorce-505"
+version = "0.1.0"
+description = "Carré magique normal 10x10 amorcé par les vingt premières décimales de pi"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+authors = [{ name = "Mustapha Rherrad" }]
+license = { text = "MIT" }
+
+[project.urls]
+Repository = "https://github.com/mystimath/amorce-505"
+
+[tool.setuptools.packages.find]
+where = ["src"]
