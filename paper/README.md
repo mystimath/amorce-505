@@ -2,6 +2,12 @@
 
 Le premier manuscrit complet est disponible dans `manuscript.md`.
 
+Sous Windows, la version PDF peut être générée avec Pandoc et Edge ou Chrome :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build_paper.ps1
+```
+
 La note distingue explicitement trois résultats :
 
 1. l'identité élémentaire et exactement reproductible donnant 505 ;
