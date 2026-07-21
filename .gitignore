@@ -12,3 +12,7 @@ build/
 data/raw/
 results/tmp/
 
+# État local des outils d'assistance
+.codex/
+.codex-state/
+logs/codex-sessions/
